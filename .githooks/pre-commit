@@ -31,4 +31,18 @@ if ! cargo test --workspace --all-features; then
 fi
 
 echo "All pre-commit checks passed."
+
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+GUARD_SCRIPT="/Users/openclaw111/.agents/scripts/git_precommit_secret_guard.py"
+if [ -f "$GUARD_SCRIPT" ]; then
+  python3 "$GUARD_SCRIPT"
+fi
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --staged --config "$REPO_ROOT/.gitleaks.toml" --redact --no-banner
+else
+  echo "ERROR: gitleaks is required by .githooks/pre-commit but is not installed." >&2
+  exit 1
+fi
+
 exit 0
